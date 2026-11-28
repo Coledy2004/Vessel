@@ -283,8 +283,9 @@ public class VesselApp extends Application {
                 bannerLabel.setStyle("-fx-font-size: 30px;");
 
                 // Show the card you would gain above the Possess button.
-                Label caption = new Label("Possess the body to gain:");
+                Label caption = new Label("Possess the body to gain this card.\nOne of your cards will also mutate.");
                 caption.getStyleClass().add("overlay-caption");
+                caption.setStyle("-fx-text-alignment: center;");
                 VBox possessChoice = new VBox(8, caption,
                         CardView.create(enemy.getPossessionCard(), true),
                         button("Possess", this::possessAndContinue));

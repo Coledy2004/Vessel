@@ -1,12 +1,16 @@
 package com.vessel.combat;
 
 import com.vessel.cards.Card;
+import com.vessel.cards.DecoratedCard;
+import com.vessel.cards.ExtraDamageMutation;
 import com.vessel.model.Enemy;
 import com.vessel.model.Hero;
 
 
 public class CombatEncounter {
     public static final int HAND_SIZE = 5;
+    // How much extra damage each mutation adds.
+    public static final int MUTATION_DAMAGE = 3;
 
     public enum Outcome { IN_PROGRESS, VICTORY, DEFEAT }
 
@@ -60,14 +64,29 @@ public class CombatEncounter {
         return log;
     }
 
+    // After winning, the hero possesses the corpse, gains its card and mutates one card (Decorator pattern).
     public String possess() {
         if (getOutcome() != Outcome.VICTORY || possessed) {
             throw new IllegalStateException("There is nothing to possess");
         }
         possessed = true;
         hero.getDeck().add(enemy.getPossessionCard());
-        return hero.getName() + " possesses the " + enemy.getName() + " and gains "
+        String log = hero.getName() + " possesses the " + enemy.getName() + " and gains "
                 + enemy.getPossessionCard().getName() + ".";
+        return log + mutateOneCard();
+    }
+
+    // Wraps the first card that is not mutated yet in an ExtraDamageMutation decorator.
+    // The deck gets the wrapped card back in the same spot, so nothing else needs to change.
+    private String mutateOneCard() {
+        for (Card card : hero.getDeck().getCards()) {
+            if (!(card instanceof DecoratedCard)) {
+                Card mutated = new ExtraDamageMutation(card, MUTATION_DAMAGE);
+                hero.getDeck().replace(card, mutated);
+                return " Your " + card.getName() + " twists into " + mutated.getName() + "!";
+            }
+        }
+        return ""; // every card is already mutated
     }
 
     public Outcome getOutcome() {

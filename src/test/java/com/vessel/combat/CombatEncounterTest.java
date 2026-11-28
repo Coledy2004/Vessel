@@ -3,6 +3,7 @@ package com.vessel.combat;
 import com.vessel.cards.AttackCard;
 import com.vessel.cards.Card;
 import com.vessel.cards.Deck;
+import com.vessel.cards.ExtraDamageMutation;
 import com.vessel.model.Enemy;
 import com.vessel.model.Hero;
 import com.vessel.strategy.AggressiveBehavior;
@@ -59,5 +60,21 @@ class CombatEncounterTest {
         combat.possess();
 
         assertTrue(hero.getDeck().getCards().contains(bite));
+    }
+
+    @Test
+    void possessingMutatesOneCard() {
+        Hero hero = new Hero("Hero", 50, strikesOnly());
+        Enemy enemy = new Enemy("Rat", 6, new AggressiveBehavior(4), new AttackCard("Bite", 1, 5));
+        CombatEncounter combat = new CombatEncounter(hero, enemy);
+        combat.start();
+        combat.playCard(hero.getDeck().getHand().get(0));
+
+        combat.possess();
+
+        // The first card in the deck is now wrapped in a mutation decorator.
+        Card first = hero.getDeck().getCards().get(0);
+        assertTrue(first instanceof ExtraDamageMutation);
+        assertEquals("Mutated Strike", first.getName());
     }
 }

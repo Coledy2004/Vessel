@@ -45,7 +45,7 @@ The game rules (`model`, `cards`, `combat` and the rest) know nothing about Java
 | Strategy | Behavioral | Done | `strategy/EnemyBehavior` → `AggressiveBehavior`, `DefensiveBehavior`. Each enemy gets its fighting style as an object, so swapping the object changes how it fights. |
 | Composite | Structural | Done | `dungeon/DungeonComponent` → `Room` (leaf), `Region` (holds rooms or other regions). `DungeonBuilder.buildDungeon()` currently builds a fixed map: the Crypt, then the Caverns. |
 | Builder | Creational | Not started | `DungeonBuilder` puts a run together one region at a time, pulling enemies from each region's factory, and returns a finished `Dungeon`. |
-| Decorator | Structural | Started | `cards/DecoratedCard` is the abstract base: it wraps a card and passes every call through. Mutations, and later secondary effects on stronger cards, will extend it and change one thing each. No concrete decorators yet. |
+| Decorator | Structural | Done | `cards/DecoratedCard` is the abstract base: it wraps a card and passes every call through. `ExtraDamageMutation` is the first concrete decorator: the wrapped card also deals 3 extra damage. Each possession mutates one of the hero's cards. |
 
 ---
 
@@ -58,7 +58,7 @@ The game rules (`model`, `cards`, `combat` and the rest) know nothing about Java
 5. Combat. `CombatEncounter` runs energy, card plays, the end of the turn, the enemy's turn, win and loss, and possession (gain the enemy's card).
 6. A basic JavaFX window that plays three fights in a row.
 7. 13 unit tests covering damage, block, drawing cards, energy, enemy turns, both behaviors, the factories, possession and boss phase changes.
-8. `DecoratedCard`, the abstract base class for the Decorator pattern.
+8. `DecoratedCard` and `ExtraDamageMutation` (Decorator): possessing an enemy mutates one of your cards.
 
 ---
 
@@ -82,7 +82,7 @@ The builder never names an enemy. It asks the current region's factory, so the B
 
 ### Mutations (Decorator)
 
-The base class, `DecoratedCard`, is in. It implements `Card`, holds the card it wraps and passes every call through. Next comes the first real mutation, something simple like extra damage on an attack. Every time the hero possesses an enemy, one of their cards mutates. The same base class will also carry secondary effects for stronger cards later in the game.
+Done for now. `DecoratedCard` is the base class and `ExtraDamageMutation` is the first mutation: every time the hero possesses an enemy, the first unmutated card in their deck gets wrapped and deals 3 extra damage. More mutations, and secondary effects for stronger cards, can extend the same base class.
 
 ### Humanity
 

@@ -33,6 +33,14 @@ public class Deck {
         cards.add(card);
     }
 
+    // Swaps one card in the deck for another (used to put a mutated card where the old one was).
+    public void replace(Card oldCard, Card newCard) {
+        int index = cards.indexOf(oldCard);
+        if (index != -1) {
+            cards.set(index, newCard);
+        }
+    }
+
 
     public void startCombat() {
         drawPile.clear();

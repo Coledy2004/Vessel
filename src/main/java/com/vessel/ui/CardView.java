@@ -3,11 +3,13 @@ package com.vessel.ui;
 import com.vessel.cards.AttackCard;
 import com.vessel.cards.BlockCard;
 import com.vessel.cards.Card;
+import com.vessel.cards.DecoratedCard;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Cursor;
 import javafx.scene.Group;
 import javafx.scene.control.Label;
+import javafx.scene.effect.DropShadow;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
@@ -37,8 +39,17 @@ class CardView {
     private static final double ART_HEIGHT = 72;
 
     static StackPane create(Card card, boolean playable) {
-        boolean attack = card instanceof AttackCard;
-        boolean block = card instanceof BlockCard;
+        // A mutated card is a decorator wrapped around a normal card.
+        // Unwrap it to find the original card, so we can still pick its color and picture.
+        Card baseCard = card;
+        boolean mutated = false;
+        while (baseCard instanceof DecoratedCard decorator) {
+            baseCard = decorator.getInnerCard();
+            mutated = true;
+        }
+
+        boolean attack = baseCard instanceof AttackCard;
+        boolean block = baseCard instanceof BlockCard;
 
         // Pick colors by card type.
         Color main = attack ? web("#8c2a2a") : block ? web("#2a4f8c") : web("#555555");
@@ -51,6 +62,11 @@ class CardView {
         frame.setFill(vertical(main, dark));
         frame.setStroke(playable ? web("#e0b44c") : web("#4a4a4a"));
         frame.setStrokeWidth(3);
+        if (mutated) {
+            // Mutated cards get a purple border and a purple glow.
+            frame.setStroke(web("#b48cff"));
+            frame.setEffect(new DropShadow(14, web("#9b5cff")));
+        }
 
         // The picture window in the middle of the card.
         Rectangle artBackground = new Rectangle(ART_WIDTH, ART_HEIGHT);
@@ -58,7 +74,7 @@ class CardView {
         artBackground.setArcHeight(8);
         artBackground.setFill(vertical(web("#1d1c26"), web("#0a0a0f")));
         artBackground.setStroke(web("#000000"));
-        Group icon = icon(card.getName(), attack);
+        Group icon = icon(baseCard.getName(), attack);
         icon.setLayoutX(ART_WIDTH / 2);
         icon.setLayoutY(ART_HEIGHT / 2);
         Pane art = new Pane(artBackground, icon);
@@ -68,7 +84,12 @@ class CardView {
 
         Label name = new Label(card.getName());
         name.getStyleClass().add("card-name");
-        Label type = new Label(attack ? "ATTACK" : block ? "SKILL" : "CARD");
+        String typeText = attack ? "ATTACK" : block ? "SKILL" : "CARD";
+        if (mutated) {
+            typeText = "MUTATED " + typeText;
+            name.setStyle("-fx-font-size: 12px;"); // "Mutated ..." names are longer
+        }
+        Label type = new Label(typeText);
         type.getStyleClass().add("card-type");
         Label description = new Label(card.getDescription());
         description.getStyleClass().add("card-desc");
