@@ -1,0 +1,156 @@
+/* Styles for the Vessel window. Colors are dark and gold to fit a dungeon. */
+
+.root {
+    -fx-background-color: #0b0b10;
+    -fx-font-family: "Georgia";
+}
+
+.label {
+    -fx-text-fill: #e8e0cc;
+}
+
+/* ---- Top bar ---- */
+.top-bar {
+    -fx-background-color: linear-gradient(#1f1c25, #0f0e13);
+    -fx-padding: 8 18;
+    -fx-border-color: transparent transparent #4a3d26 transparent;
+    -fx-border-width: 0 0 2 0;
+}
+
+.room-title {
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #e6c77a;
+}
+
+.room-progress {
+    -fx-font-size: 14px;
+    -fx-text-fill: #a89f8a;
+}
+
+/* ---- Inside the room ---- */
+.name-plate {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-effect: dropshadow(gaussian, black, 6, 0.8, 0, 1);
+}
+
+.hp-text {
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+}
+
+.block-badge {
+    -fx-background-color: #2a4f8c;
+    -fx-background-radius: 10;
+    -fx-border-color: #8fb6ff;
+    -fx-border-radius: 10;
+    -fx-padding: 0 8;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+}
+
+.intent {
+    -fx-background-color: rgba(20, 8, 8, 0.85);
+    -fx-background-radius: 10;
+    -fx-border-color: #c0392b;
+    -fx-border-width: 2;
+    -fx-border-radius: 10;
+    -fx-padding: 6 12;
+    -fx-font-size: 14px;
+    -fx-text-fill: #ffd9cf;
+}
+
+.banner {
+    -fx-font-weight: bold;
+    -fx-text-fill: #f1e2b8;
+    -fx-effect: dropshadow(gaussian, black, 14, 0.7, 0, 2);
+}
+
+.overlay-caption {
+    -fx-font-size: 13px;
+    -fx-text-fill: #d8c9a0;
+}
+
+/* ---- Bottom panel ---- */
+.bottom-panel {
+    -fx-background-color: linear-gradient(#1a171f, #0b0a0e);
+    -fx-border-color: #4a3d26 transparent transparent transparent;
+    -fx-border-width: 2 0 0 0;
+    -fx-padding: 12;
+}
+
+.energy-text {
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2a1600;
+}
+
+.pile-label {
+    -fx-font-size: 13px;
+    -fx-text-fill: #a89f8a;
+}
+
+/* ---- Buttons ---- */
+.button {
+    -fx-background-color: linear-gradient(#4a3a24, #2a2015);
+    -fx-background-radius: 8;
+    -fx-border-color: #c9a227;
+    -fx-border-width: 2;
+    -fx-border-radius: 8;
+    -fx-padding: 8 20;
+    -fx-text-fill: #f1e2b8;
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+}
+
+.button:hover {
+    -fx-background-color: linear-gradient(#6a522f, #3a2c1b);
+}
+
+.button:pressed {
+    -fx-background-color: linear-gradient(#2a2015, #4a3a24);
+}
+
+/* ---- Battle log ---- */
+.text-area {
+    -fx-background-color: #0f0e13;
+    -fx-background-radius: 6;
+    -fx-border-color: #2e2a22;
+    -fx-border-radius: 6;
+    -fx-text-fill: #cfc6b0;
+    -fx-font-family: "Consolas";
+    -fx-font-size: 12px;
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
+}
+
+.text-area .content {
+    -fx-background-color: #0f0e13;
+}
+
+/* ---- Cards ---- */
+.card-name {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #fff4d6;
+}
+
+.card-type {
+    -fx-font-size: 10px;
+    -fx-text-fill: #d8c9a0;
+}
+
+.card-desc {
+    -fx-font-size: 12px;
+    -fx-text-fill: #f3ead6;
+}
+
+.card-cost {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2a1600;
+}
