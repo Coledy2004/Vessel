@@ -3,8 +3,8 @@ package com.vessel.ui;
 import com.vessel.cards.Card;
 import com.vessel.cards.Deck;
 import com.vessel.combat.CombatEncounter;
-import com.vessel.factory.CryptEnemyFactory;
-import com.vessel.factory.EnemyFactory;
+import com.vessel.dungeon.DungeonBuilder;
+import com.vessel.dungeon.Room;
 import com.vessel.model.Enemy;
 import com.vessel.model.Hero;
 import javafx.application.Application;
@@ -33,8 +33,9 @@ public class VesselApp extends Application {
     private final Random random = new Random();
 
     private Hero hero;
-    private List<Enemy> enemies;
-    private int enemyIndex;
+    // Every room in the dungeon, in order (comes from the Composite map).
+    private List<Room> rooms;
+    private int roomIndex;
     private CombatEncounter combat;
 
     private final Label titleLabel = new Label();
@@ -71,32 +72,33 @@ public class VesselApp extends Application {
     }
 
     private void newRun() {
-        EnemyFactory factory = new CryptEnemyFactory();
         hero = new Hero("The Vessel", 60, Deck.starter(random));
-        enemies = List.of(factory.createGrunt(), factory.createElite(), factory.createBoss());
-        enemyIndex = 0;
+        // Build the dungeon (regions full of rooms) and flatten it into one list of rooms.
+        rooms = DungeonBuilder.buildDungeon().getRooms();
+        roomIndex = 0;
         log.clear();
         write("You wake in the dark. Somewhere above is the way out.");
         startFight();
     }
 
     private void startFight() {
-        if (enemyIndex >= enemies.size()) {
+        if (roomIndex >= rooms.size()) {
             combat = null;
             write("You climb into the light. You escaped!");
             showEndScreen("ESCAPED");
             return;
         }
-        Enemy enemy = enemies.get(enemyIndex);
+        Room room = rooms.get(roomIndex);
+        Enemy enemy = room.getEnemy();
         combat = new CombatEncounter(hero, enemy);
         combat.start();
-        write("--- A " + enemy.getName() + " appears! ---");
+        write("--- You enter " + room.getName() + ". A " + enemy.getName() + " appears! ---");
         refresh();
     }
 
     private void refresh() {
         Deck deck = hero.getDeck();
-        titleLabel.setText("Fight " + (enemyIndex + 1) + " of " + enemies.size());
+        titleLabel.setText(rooms.get(roomIndex).getName() + "   (Room " + (roomIndex + 1) + " of " + rooms.size() + ")");
         heroLabel.setText(String.format("%s   HP %d/%d   Block %d   Energy %d/%d   Draw %d   Discard %d",
                 hero.getName(), hero.getHealth(), hero.getMaxHealth(), hero.getBlock(),
                 combat.getEnergy(), Hero.ENERGY_PER_TURN,
@@ -159,7 +161,7 @@ public class VesselApp extends Application {
     }
 
     private void nextFight() {
-        enemyIndex++;
+        roomIndex++;
         startFight();
     }
 

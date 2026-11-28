@@ -43,6 +43,7 @@ The game rules (`model`, `cards`, `combat` and the rest) know nothing about Java
 |---|---|---|---|
 | Abstract Factory | Creational | Done | `factory/EnemyFactory` → `CryptEnemyFactory`, `CavernEnemyFactory`. Each region makes its own family of enemies with two product types: regular `Enemy` objects (grunt, elite) and a `Boss` that changes behavior partway through a fight. A region's grunt, elite and boss always match. |
 | Strategy | Behavioral | Done | `strategy/EnemyBehavior` → `AggressiveBehavior`, `DefensiveBehavior`. Each enemy gets its fighting style as an object, so swapping the object changes how it fights. |
+| Composite | Structural | Done | `dungeon/DungeonComponent` → `Room` (leaf), `Region` (holds rooms or other regions). `DungeonBuilder.buildDungeon()` currently builds a fixed map: the Crypt, then the Caverns. |
 | Builder | Creational | Not started | `DungeonBuilder` puts a run together one region at a time, pulling enemies from each region's factory, and returns a finished `Dungeon`. |
 | Decorator | Structural | Started | `cards/DecoratedCard` is the abstract base: it wraps a card and passes every call through. Mutations, and later secondary effects on stronger cards, will extend it and change one thing each. No concrete decorators yet. |
 
@@ -65,7 +66,7 @@ The game rules (`model`, `cards`, `combat` and the rest) know nothing about Java
 
 ### The dungeon (Builder)
 
-Right now `VesselApp` builds the run by hand: a list of three Crypt enemies. A `DungeonBuilder` will replace that. You start a region by handing the builder an `EnemyFactory`, add fights from that region one call at a time, and finish with `build()`:
+Right now `DungeonBuilder.buildDungeon()` builds one fixed map (a Composite of regions and rooms): the Crypt, then the Caverns. A real Builder will replace that fixed method. You start a region by handing the builder an `EnemyFactory`, add fights from that region one call at a time, and finish with `build()`:
 
 ```java
 Dungeon dungeon = new DungeonBuilder()
