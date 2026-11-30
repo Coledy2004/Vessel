@@ -7,6 +7,9 @@ import javafx.scene.shape.Ellipse;
 import javafx.scene.shape.Polygon;
 import javafx.scene.transform.Scale;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import static com.vessel.ui.Art.circle;
 import static com.vessel.ui.Art.ellipse;
 import static com.vessel.ui.Art.glow;
@@ -24,8 +27,63 @@ import static com.vessel.ui.Art.web;
  */
 class CharacterArt {
 
-    // The hero ("The Vessel"): a hooded figure with glowing eyes, facing right.
+    // The hero with no stolen body parts yet.
     static Group hero() {
+        return hero(new ArrayList<>());
+    }
+
+    /**
+     * The hero, plus one stolen body part for every enemy it has possessed.
+     * This is only a picture: the list of names is kept by the UI and the game rules never see it.
+     * Parts that hang behind the hero are drawn first, then the hero, then parts that sit on top.
+     */
+    static Group hero(List<String> possessedEnemies) {
+        Group g = new Group();
+
+        // Behind the body
+        if (possessedEnemies.contains("Cave Spider")) {
+            g.getChildren().add(spiderLegs());
+        }
+        if (possessedEnemies.contains("Wyrm")) {
+            g.getChildren().add(wyrmTail());
+        }
+
+        g.getChildren().add(plainHero());
+
+        // On top of the body
+        if (possessedEnemies.contains("Skeleton")) {
+            g.getChildren().add(boneArm());
+        }
+        if (possessedEnemies.contains("Stone Troll")) {
+            g.getChildren().add(stoneFist());
+        }
+        if (possessedEnemies.contains("Grave Knight")) {
+            g.getChildren().add(knightPauldron());
+        }
+        if (possessedEnemies.contains("Wyrm")) {
+            g.getChildren().add(wyrmHorns());
+        }
+        if (possessedEnemies.contains("Lich")) {
+            g.getChildren().add(lichCrownAndEye());
+        }
+        return g;
+    }
+
+    // The name of the part the hero takes from each enemy (shown before you possess).
+    static String stolenPartName(String enemyName) {
+        switch (enemyName) {
+            case "Skeleton": return "bone arm";
+            case "Grave Knight": return "rusted pauldron";
+            case "Lich": return "crown and eye";
+            case "Cave Spider": return "spider legs";
+            case "Stone Troll": return "stone fist";
+            case "Wyrm": return "horns and tail";
+            default: return "flesh";
+        }
+    }
+
+    // The hooded figure with glowing eyes, facing right.
+    private static Group plainHero() {
         Group g = new Group();
         g.getChildren().addAll(
                 glow(0, -110, 120, web("#6ffff0", 0.12)),
@@ -44,6 +102,98 @@ class CharacterArt {
                 glow(8, -183, 22, web("#6ffff0", 0.5)),
                 circle(3, -183, 3, web("#b8fff8")),
                 circle(15, -183, 3, web("#b8fff8")));
+        return g;
+    }
+
+    // ---------------- Stolen body parts (one per possessed enemy) ----------------
+    // Each part uses the same colors as the enemy it came from, so it is easy to tell where it is from.
+
+    // Skeleton: a bony arm hanging from the back shoulder.
+    private static Group boneArm() {
+        Color bone = web("#e6dfc8");
+        return new Group(
+                line(-24, -146, -46, -106, 5, bone),   // upper arm
+                line(-46, -106, -42, -68, 5, bone),    // forearm
+                circle(-24, -146, 5, bone),            // shoulder joint
+                circle(-46, -106, 4.5, bone),          // elbow
+                // bony fingers
+                line(-42, -68, -48, -54, 2.5, bone),
+                line(-42, -68, -42, -52, 2.5, bone),
+                line(-42, -68, -36, -55, 2.5, bone));
+    }
+
+    // Grave Knight: a rusty steel shoulder plate on the front shoulder.
+    private static Group knightPauldron() {
+        Ellipse plate = ellipse(20, -148, 24, 13, web("#7a838f"));
+        plate.setStroke(web("#7a2b1b"));
+        plate.setStrokeWidth(3);
+        return new Group(
+                plate,
+                ellipse(20, -152, 15, 6, web("#9aa3ae")),   // shine on top
+                circle(8, -146, 2.5, web("#c9a227")),       // rivets
+                circle(32, -146, 2.5, web("#c9a227")));
+    }
+
+    // Lich: its little gold crown on the hood, and one eye now glows green like the Lich's.
+    private static Group lichCrownAndEye() {
+        return new Group(
+                poly(web("#d4af37"), -10, -212, -10, -226, -4, -218, 2, -232, 6, -220,
+                        10, -232, 14, -218, 20, -226, 20, -212),
+                glow(15, -183, 14, web("#7dff9a", 0.8)),
+                circle(15, -183, 3, web("#b6ffc8")));
+    }
+
+    // Cave Spider: three thin legs poking out of the hero's back.
+    private static Group spiderLegs() {
+        // A bit lighter than the real spider, so the legs show up against the dark hero.
+        Color leg = web("#4a3a55");
+        Group g = new Group();
+        // Each leg: start on the back, knee, tip.
+        double[][] legs = {{-20, -140, -78, -190, -104, -132},
+                {-22, -118, -92, -144, -116, -86},
+                {-24, -96, -82, -98, -104, -46}};
+        for (double[] l : legs) {
+            g.getChildren().addAll(
+                    line(l[0], l[1], l[2], l[3], 6, leg),
+                    line(l[2], l[3], l[4], l[5], 4, leg),
+                    circle(l[2], l[3], 4.5, web("#6a5578")),
+                    circle(l[4], l[5], 2.5, web("#ff3b3b"))); // little red tips, like its eyes
+        }
+        return g;
+    }
+
+    // Stone Troll: the dagger hand turns into a lump of mossy stone.
+    private static Group stoneFist() {
+        return new Group(
+                ellipse(30, -121, 15, 10, web("#7d827b")),   // stone growing up the arm
+                ellipse(22, -127, 7, 5, web("#5f645d")),
+                circle(57, -107, 14, web("#7d827b")),        // the stone fist
+                ellipse(52, -112, 6, 4, web("#5f645d")),
+                ellipse(62, -100, 7, 4, web("#4f6b3a", 0.9)), // a bit of moss
+                glow(57, -107, 26, web("#ffd23f", 0.15)));     // the troll's yellow glow
+    }
+
+    // Wyrm: two curved horns on the hood (drawn on top).
+    private static Group wyrmHorns() {
+        return new Group(
+                poly(web("#e8d8b0"), -22, -200, -46, -240, -14, -210),
+                poly(web("#e8d8b0"), 14, -212, 26, -252, 26, -206));
+    }
+
+    // Wyrm: a red scaly tail curling up from behind the cloak (drawn behind).
+    private static Group wyrmTail() {
+        Group g = new Group();
+        // Same idea as the Wyrm's body: a chain of circles that get smaller toward the tip.
+        double[][] tail = {{-34, -40}, {-56, -46}, {-76, -58}, {-92, -76}, {-100, -98}, {-98, -120}};
+        for (int i = 0; i < tail.length; i++) {
+            double radius = 17 - i * 1.8;
+            Circle segment = circle(tail[i][0], tail[i][1], radius, web("#8a1f22"));
+            segment.setStroke(web("#5a1214"));
+            segment.setStrokeWidth(1.5);
+            g.getChildren().add(segment);
+        }
+        // a spiked tip
+        g.getChildren().add(poly(web("#d39b55"), -104, -122, -98, -146, -92, -122));
         return g;
     }
 

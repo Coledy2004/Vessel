@@ -59,6 +59,9 @@ public class VesselApp extends Application {
     private List<Room> rooms;
     private int roomIndex;
     private CombatEncounter combat;
+    // Names of the enemies the hero has possessed this run. Only used to draw stolen body parts
+    // on the hero, so it lives here in the UI and the game code never changes.
+    private final List<String> possessedEnemies = new ArrayList<>();
 
     // ---- Top bar ----
     private final Label roomLabel = new Label();
@@ -184,6 +187,7 @@ public class VesselApp extends Application {
         // Build the dungeon (regions full of rooms) and flatten it into one list of rooms.
         rooms = DungeonBuilder.buildDungeon().getRooms();
         roomIndex = 0;
+        possessedEnemies.clear(); // a new run starts with a plain body
         log.clear();
         write("You wake in the dark. Somewhere above is the way out.");
         startFight();
@@ -211,7 +215,7 @@ public class VesselApp extends Application {
         stopIdleAnimations();
         background.getChildren().setAll(RoomScene.create(room.getName()));
 
-        heroArt = CharacterArt.hero();
+        heroArt = CharacterArt.hero(possessedEnemies);
         enemyArt = CharacterArt.enemy(enemy.getName());
         standOnFloor(heroArt, HERO_X);
         standOnFloor(enemyArt, ENEMY_X);
@@ -230,7 +234,7 @@ public class VesselApp extends Application {
     private void showSurface() {
         stopIdleAnimations();
         background.getChildren().setAll(RoomScene.create("The Surface"));
-        heroArt = CharacterArt.hero();
+        heroArt = CharacterArt.hero(possessedEnemies);
         standOnFloor(heroArt, HERO_X);
         actors.getChildren().setAll(shadow(HERO_X), heroArt);
         roomLabel.setText("The Surface");
@@ -283,7 +287,8 @@ public class VesselApp extends Application {
                 bannerLabel.setStyle("-fx-font-size: 30px;");
 
                 // Show the card you would gain above the Possess button.
-                Label caption = new Label("Possess the body to gain this card.\nOne of your cards will also mutate.");
+                Label caption = new Label("Possess the body to gain this card and its "
+                        + CharacterArt.stolenPartName(enemy.getName()) + ".\nOne of your cards will also mutate.");
                 caption.getStyleClass().add("overlay-caption");
                 caption.setStyle("-fx-text-alignment: center;");
                 VBox possessChoice = new VBox(8, caption,
@@ -327,6 +332,10 @@ public class VesselApp extends Application {
 
     private void possessAndContinue() {
         write(combat.possess());
+        // Remember this enemy so the hero is drawn wearing a piece of it from now on.
+        String enemyName = combat.getEnemy().getName();
+        possessedEnemies.add(enemyName);
+        write("You take the " + enemyName + "'s " + CharacterArt.stolenPartName(enemyName) + ".");
         nextFight();
     }
 
