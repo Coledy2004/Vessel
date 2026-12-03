@@ -1,6 +1,7 @@
 package com.vessel.combat;
 
 import com.vessel.cards.Card;
+import com.vessel.cards.CheaperMutation;
 import com.vessel.cards.DecoratedCard;
 import com.vessel.cards.ExtraDamageMutation;
 import com.vessel.model.Enemy;
@@ -46,6 +47,7 @@ public class CombatEncounter {
             throw new IllegalStateException("Cannot play " + card.getName() + " right now");
         }
         energy -= card.getCost();
+        energy += card.getEnergyGain(); // only energy cards give any
         String log = card.play(hero, enemy);
         hero.getDeck().discard(card);
         return log;
@@ -76,12 +78,26 @@ public class CombatEncounter {
         return log + mutateOneCard();
     }
 
-    // Wraps the first card that is not mutated yet in an ExtraDamageMutation decorator.
+    // Wraps the first card that is not mutated yet in a mutation decorator.
+    // The two mutations take turns: extra damage first, then cheaper, then extra damage again...
     // The deck gets the wrapped card back in the same spot, so nothing else needs to change.
     private String mutateOneCard() {
+        // Count the cards that are already mutated to decide whose turn it is.
+        int mutatedCount = 0;
+        for (Card card : hero.getDeck().getCards()) {
+            if (card instanceof DecoratedCard) {
+                mutatedCount++;
+            }
+        }
+
         for (Card card : hero.getDeck().getCards()) {
             if (!(card instanceof DecoratedCard)) {
-                Card mutated = new ExtraDamageMutation(card, MUTATION_DAMAGE);
+                Card mutated;
+                if (mutatedCount % 2 == 0) {
+                    mutated = new ExtraDamageMutation(card, MUTATION_DAMAGE);
+                } else {
+                    mutated = new CheaperMutation(card);
+                }
                 hero.getDeck().replace(card, mutated);
                 return " Your " + card.getName() + " twists into " + mutated.getName() + "!";
             }

@@ -25,6 +25,13 @@ public abstract class Entity {
         return taken;
     }
 
+    // Adds health back, but never above max health. Returns how much was actually healed.
+    public int heal(int amount) {
+        int healed = Math.min(amount, maxHealth - health);
+        health += healed;
+        return healed;
+    }
+
     public void gainBlock(int amount) {
         block += Math.max(0, amount);
     }

@@ -44,6 +44,16 @@ class CardDecoratorTest {
     }
 
     @Test
+    void cheaperMutationLowersCostButNotBelowZero() {
+        Card strike = new CheaperMutation(new AttackCard("Strike", 2, 6));
+        assertEquals(1, strike.getCost());
+        assertEquals("Light Strike", strike.getName());
+
+        Card free = new CheaperMutation(new EnergyCard("Surge", 0, 2));
+        assertEquals(0, free.getCost());
+    }
+
+    @Test
     void mutationsCanBeStacked() {
         Card card = new ExtraDamageMutation(new ExtraDamageMutation(new AttackCard("Strike", 1, 6), 3), 3);
         card.play(hero, dummy);

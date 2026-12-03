@@ -26,5 +26,6 @@ public abstract class DecoratedCard implements Card {
     @Override public String getName()        { return inner.getName(); }
     @Override public int getCost()           { return inner.getCost(); }
     @Override public String getDescription() { return inner.getDescription(); }
+    @Override public int getEnergyGain()     { return inner.getEnergyGain(); }
     @Override public String play(Entity user, Entity target) { return inner.play(user, target); }
 }

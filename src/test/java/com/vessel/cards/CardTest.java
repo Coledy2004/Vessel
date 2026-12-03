@@ -32,4 +32,13 @@ class CardTest {
         hero.takeDamage(8);
         assertEquals(47, hero.getHealth());
     }
+
+    @Test
+    void healRestoresHealthButNotAboveMax() {
+        hero.takeDamage(10); // 40/50
+        new HealCard("Mend", 1, 6).play(hero, dummy);
+        assertEquals(46, hero.getHealth());
+        new HealCard("Mend", 1, 6).play(hero, dummy);
+        assertEquals(50, hero.getHealth()); // capped at max
+    }
 }

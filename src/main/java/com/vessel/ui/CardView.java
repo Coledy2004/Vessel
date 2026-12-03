@@ -157,6 +157,10 @@ class CardView {
                 return stone();
             case "Wyrmfire":
                 return fire();
+            case "Mend":
+                return heart();
+            case "Surge":
+                return lightning();
             default:
                 return attack ? sword() : shield(web("#7d8a99"), web("#c9d2dc"));
         }
@@ -221,6 +225,24 @@ class CardView {
                 poly(web("#7b7f78"), -26, -10, -8, -28, 12, -22, 4, 2, -18, 8),
                 poly(web("#646862"), 12, -22, 28, -6, 20, 18, 4, 2),
                 poly(web("#8d918a"), -18, 8, 4, 2, 20, 18, -4, 28));
+    }
+
+    // A green heart for the Mend card.
+    private static Group heart() {
+        return new Group(
+                glow(0, 0, 40, web("#5cff8a", 0.35)),
+                circle(-10, -8, 13, web("#3fbf63")),
+                circle(10, -8, 13, web("#3fbf63")),
+                poly(web("#3fbf63"), -22, -2, 22, -2, 0, 26),
+                rect(-3, -14, 6, 18, web("#eaffef")),
+                rect(-9, -8, 18, 6, web("#eaffef")));
+    }
+
+    // A gold lightning bolt for the Surge card.
+    private static Group lightning() {
+        return new Group(
+                glow(0, 0, 42, web("#ffd27a", 0.5)),
+                poly(web("#ffd27a"), 6, -32, -16, 4, -2, 4, -8, 32, 16, -6, 2, -6, 10, -32));
     }
 
     private static Group fire() {

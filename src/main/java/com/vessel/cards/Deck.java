@@ -26,6 +26,8 @@ public class Deck {
         for (int i = 0; i < 4; i++) {
             deck.add(new BlockCard("Guard", 1, 5));
         }
+        deck.add(new HealCard("Mend", 1, 6));
+        deck.add(new EnergyCard("Surge", 0, 2));
         return deck;
     }
 
